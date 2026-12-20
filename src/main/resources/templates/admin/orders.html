@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHAR | Manage Orders</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f9f1;
+            color: #29452d;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #315d3a;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #315d3a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .message {
+            background: #dcebd5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5eee1;
+        }
+
+        th {
+            background: #315d3a;
+            color: white;
+        }
+
+        .details {
+            color: #315d3a;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #b7cdb0;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #315d3a;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #24482c;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/admin" class="back">← Back to Dashboard</a>
+
+    <h1>Customer Orders</h1>
+    <p>Manage all customer orders from AHAR.</p>
+
+    <div class="message"
+         th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+
+    <div class="table-box">
+
+        <table>
+            <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="order : ${orders}">
+
+                <td th:text="${order.orderId}"></td>
+
+                <td th:text="${order.customerName}"></td>
+
+                <td th:text="${order.phone}"></td>
+
+                <td th:text="${'৳ ' + order.total}"></td>
+
+                <td th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm') : 'N/A'}"></td>
+
+                <td>
+                    <form th:action="@{/admin/orders/update-status}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               th:value="${order.id}">
+
+                        <select name="status">
+                            <option value="Pending"
+                                    th:selected="${order.status == 'Pending'}">
+                                Pending
+                            </option>
+
+                            <option value="Processing"
+                                    th:selected="${order.status == 'Processing'}">
+                                Processing
+                            </option>
+
+                            <option value="Delivered"
+                                    th:selected="${order.status == 'Delivered'}">
+                                Delivered
+                            </option>
+
+                            <option value="Cancelled"
+                                    th:selected="${order.status == 'Cancelled'}">
+                                Cancelled
+                            </option>
+                        </select>
+
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+
+                <td>
+                    <a class="details"
+                       th:href="@{/admin/orders/details/{id}(id=${order.id})}">
+                        View Details
+                    </a>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(orders)}">
+                <td colspan="7" class="empty">
+                    No orders found yet.
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

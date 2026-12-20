@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AHAR | Contact & AI Food Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8f1;
+            color: #263528;
+        }
+
+        /* Navigation */
+        header {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 10px #00000010;
+        }
+
+        .logo {
+            color: #397b42;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #398447;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 55px 20px 35px;
+            background: linear-gradient(120deg, #e5f6d6, #fbfff4);
+        }
+
+        .hero h1 {
+            color: #347b40;
+            font-size: clamp(30px, 5vw, 42px);
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: #687568;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* Main Layout */
+        .container {
+            max-width: 1150px;
+            margin: 35px auto 60px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 5px 25px #0000000c;
+        }
+
+        .card h2 {
+            color: #347b40;
+            margin-bottom: 22px;
+        }
+
+        .info {
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .info h3 {
+            color: #43844b;
+            margin-bottom: 7px;
+        }
+
+        .info p {
+            color: #657265;
+        }
+
+        /* AI Assistant */
+        .chat-box {
+            border: 1px solid #e0e9dc;
+            border-radius: 12px;
+            height: 350px;
+            padding: 15px;
+            overflow-y: auto;
+            background: #fbfdf9;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            max-width: 90%;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .bot {
+            background: #e8f4e7;
+            color: #263528;
+            margin-right: auto;
+        }
+
+        .user {
+            background: #397b42;
+            color: white;
+            margin-left: auto;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .suggestions button {
+            background: #edf6e9;
+            border: 1px solid #cbdcc5;
+            border-radius: 20px;
+            padding: 9px 13px;
+            cursor: pointer;
+            color: #347b40;
+            font-size: 13px;
+        }
+
+        .suggestions button:hover {
+            background: #dcefd5;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-area input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px;
+            border: 1px solid #ccd9c9;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .input-area input:focus {
+            border-color: #397b42;
+        }
+
+        .input-area button {
+            background: #397b42;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            cursor: pointer;
+        }
+
+        .input-area button:hover {
+            background: #285d32;
+        }
+
+        .input-area button:disabled {
+            background: #9aaf9b;
+            cursor: not-allowed;
+        }
+
+        /* Footer */
+        footer {
+            background: #285d32;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 750px) {
+            header {
+                flex-direction: column;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .input-area {
+                flex-direction: column;
+            }
+
+            .input-area button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation -->
+<header>
+    <div class="logo">🌿 AHAR</div>
+
+    <nav>
+        <a href="/welcome">Home</a>
+        <a href="/home">Food Menu</a>
+        <a href="/profile">My Profile</a>
+        <a href="/contact">Contact</a>
+    </nav>
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Let's Talk About Food!</h1>
+
+    <p>
+        Have questions about our food or ordering process?
+        We are here to help you!
+    </p>
+</section>
+
+<!-- Main Content -->
+<main class="container">
+
+    <!-- Contact Information -->
+    <section class="card">
+
+        <h2>Contact AHAR</h2>
+
+        <div class="info">
+            <h3>🌿 About AHAR</h3>
+
+            <p>
+                AHAR is a Bengali food ordering platform
+                dedicated to bringing delicious and traditional
+                Bangladeshi food to food lovers.
+            </p>
+        </div>
+
+        <div class="info">
+            <h3>🍛 Food Menu</h3>
+
+            <p>
+                Explore a variety of Bengali dishes including
+                Biryani, Khichuri, Fish, Meat, Snacks,
+                Traditional Sweets and Drinks.
+            </p>
+        </div>
+
+        <div class="info">
+            <h3>🛒 Easy Food Ordering</h3>
+
+            <p>
+                Browse our food menu, select your favourite dishes,
+                add them to your shopping cart and place your order
+                easily.
+            </p>
+        </div>
+
+        <div class="info">
+            <h3>🤖 AI Food Assistant</h3>
+
+            <p>
+                Our AI Food Assistant helps users learn about
+                Bengali food, explore dishes and get food
+                recommendations.
+            </p>
+        </div>
+
+        <div class="info">
+            <h3>❤️ Our Mission</h3>
+
+            <p>
+                Our mission is to make traditional Bengali food
+                more accessible and provide a simple and enjoyable
+                online food ordering experience.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- AI Assistant -->
+    <section class="card">
+
+        <h2>🤖 AHAR AI Food Assistant</h2>
+
+        <div class="chat-box" id="chatBox">
+
+            <div class="message bot">
+                Hello! Welcome to AHAR. 👋
+                <br><br>
+                I can help you explore Bengali food and
+                get food recommendations.
+                <br><br>
+                What would you like to know?
+            </div>
+
+        </div>
+
+        <!-- Suggestions -->
+        <div class="suggestions">
+
+            <button onclick="sendSuggestion('Suggest popular Bengali foods')">
+                Popular Bengali Food
+            </button>
+
+            <button onclick="sendSuggestion('Tell me about traditional Bengali food')">
+                Traditional Food
+            </button>
+
+            <button onclick="sendSuggestion('Recommend some delicious foods')">
+                Food Recommendations
+            </button>
+
+            <button onclick="sendSuggestion('How can I order food from AHAR?')">
+                Ordering Help
+            </button>
+
+        </div>
+
+        <!-- Message Input -->
+        <div class="input-area">
+
+            <input
+                    type="text"
+                    id="userInput"
+                    placeholder="Ask something about Bengali food..."
+                    onkeydown="if(event.key === 'Enter') sendMessage()"
+            >
+
+            <button id="sendButton" onclick="sendMessage()">
+                Send
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- Footer -->
+<footer>
+
+    <p>🌿 AHAR | Taste of Bengal 🌿</p>
+
+    <p>
+        Discover delicious Bengali food and enjoy easy online ordering.
+    </p>
+
+    <p style="font-size:13px; margin-top:10px;">
+        © 2026 AHAR | All Rights Reserved
+    </p>
+
+</footer>
+
+<!-- JavaScript -->
+<script>
+
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const sendButton = document.getElementById("sendButton");
+
+    // Display Chat Message
+    function addMessage(message, type) {
+
+        const div = document.createElement("div");
+
+        div.className = "message " + type;
+
+        div.textContent = message;
+
+        chatBox.appendChild(div);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Suggestion Buttons
+    function sendSuggestion(text) {
+
+        userInput.value = text;
+
+        sendMessage();
+    }
+
+    // Send Message to Spring Boot Backend
+    async function sendMessage() {
+
+        const message = userInput.value.trim();
+
+        if (!message) {
+            return;
+        }
+
+        addMessage(message, "user");
+
+        userInput.value = "";
+
+        sendButton.disabled = true;
+        sendButton.textContent = "Sending...";
+
+        const loadingMessage = document.createElement("div");
+
+        loadingMessage.className = "message bot";
+        loadingMessage.textContent = "Please wait...";
+
+        chatBox.appendChild(loadingMessage);
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+
+            const response = await fetch("/api/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    message: message
+                })
+
+            });
+
+            if (!response.ok) {
+                throw new Error("Server error: " + response.status);
+            }
+
+            const data = await response.json();
+
+            loadingMessage.remove();
+
+            if (data.reply) {
+
+                addMessage(data.reply, "bot");
+
+            } else {
+
+                addMessage(
+                    "Sorry, I could not understand the response. Please try again.",
+                    "bot"
+                );
+
+            }
+
+        } catch (error) {
+
+            loadingMessage.remove();
+
+            addMessage(
+                "Sorry! AI connection is not available right now. Please try again later.",
+                "bot"
+            );
+
+            console.error("AI Assistant Error:", error);
+
+        } finally {
+
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+
+            userInput.focus();
+
+        }
+    }
+
+</script>
+
+</body>
+</html>

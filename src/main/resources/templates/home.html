@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHAR | Bengali Food Menu</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f8f2;
+            color: #315D3A;
+        }
+
+        header {
+            background: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #315D3A;
+            font-weight: bold;
+        }
+
+        nav a:hover { color: #79A66D; }
+
+        .hero {
+            padding: 65px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #dcebd5, #eff7e9);
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            color: #526C54;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .hero a {
+            display: inline-block;
+            background: #54865B;
+            color: white;
+            padding: 13px 28px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .hero a:hover { background: #315D3A; }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            max-width: 550px;
+            margin: 0 auto 25px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd9c5;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-box input:focus { border-color: #54865B; }
+
+        .categories {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .category-btn {
+            border: 1px solid #54865B;
+            background: white;
+            color: #315D3A;
+            padding: 10px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .category-btn.active,
+        .category-btn:hover {
+            background: #54865B;
+            color: white;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 23px;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px #00000010;
+            transition: 0.3s;
+        }
+
+        .food-card:hover { transform: translateY(-5px); }
+
+        .food-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #e5efe0;
+        }
+
+        .food-info { padding: 17px; }
+
+        .food-info h3 {
+            margin-bottom: 8px;
+            color: #315D3A;
+        }
+
+        .food-info p {
+            color: #777;
+            font-size: 14px;
+            min-height: 35px;
+            line-height: 1.5;
+        }
+
+        .food-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            gap: 8px;
+        }
+
+        .price {
+            font-size: 19px;
+            font-weight: bold;
+            color: #28633a;
+        }
+
+        button { cursor: pointer; }
+
+        .add-btn {
+            border: none;
+            background: #54865B;
+            color: white;
+            padding: 10px 13px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .add-btn:hover { background: #315D3A; }
+
+        .cart-section {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            margin-top: 45px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e5e5;
+            flex-wrap: wrap;
+        }
+
+        .cart-item-name {
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .cart-item-price {
+            color: #315D3A;
+            font-weight: bold;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity button {
+            border: none;
+            background: #e5efe0;
+            padding: 6px 11px;
+            border-radius: 5px;
+            color: #315D3A;
+            font-weight: bold;
+        }
+
+        .quantity button:hover { background: #cbdcc3; }
+
+        .remove-btn {
+            border: none;
+            background: #fce5e2;
+            color: #a63a32;
+            padding: 7px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .remove-btn:hover { background: #f5d1cc; }
+
+        .cart-total {
+            text-align: right;
+            font-size: 23px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .clear-btn,
+        .checkout-btn {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .clear-btn { background: #b83b3b; }
+        .clear-btn:hover { background: #922c2c; }
+
+        .checkout-btn { background: #236537; }
+        .checkout-btn:hover { background: #174d2b; }
+
+        .empty {
+            color: #888;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .toast-message {
+            position: fixed;
+            top: 90px;
+            right: 25px;
+            background: #315d3a;
+            color: white;
+            padding: 15px 22px;
+            border-radius: 10px;
+            box-shadow: 0 5px 18px rgba(0,0,0,.2);
+            z-index: 9999;
+            opacity: 0;
+            transform: translateX(120%);
+            transition: .4s ease;
+            pointer-events: none;
+        }
+
+        .toast-message.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        footer {
+            background: #174D2B;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 600px) {
+            header { justify-content: center; }
+            nav { justify-content: center; }
+            .hero h1 { font-size: 32px; }
+            .cart-total { text-align: left; }
+
+            .toast-message {
+                left: 12px;
+                right: 12px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">AHAR</div>
+
+    <nav>
+        <a th:href="@{/}">Welcome</a>
+        <a href="#menu">Food Menu</a>
+        <a href="#cart">My Cart (<span id="cartCount">0</span>)</a>
+        <a th:href="@{/spin}">🎡 Lucky Bite</a>
+        <a th:href="@{/profile}">My Profile</a>
+        <a th:href="@{/contact}">Contact</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Discover the Taste of Bengal</h1>
+    <p>
+        Enjoy delicious traditional Bangladeshi food.
+        Choose your favorite dishes and order easily with AHAR.
+    </p>
+    <a href="#menu">Explore Our Menu</a>
+</section>
+
+<main class="container" id="menu">
+
+    <h2 class="section-title">Our Food Menu</h2>
+
+    <div class="search-box">
+        <input type="text" id="searchInput"
+               placeholder="Search your favorite food...">
+    </div>
+
+    <div class="categories">
+
+        <button class="category-btn active"
+                onclick="filterCategory('All', this)">All</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Rice', this)">Rice</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Biryani', this)">Biryani</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Fish', this)">Fish</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Meat', this)">Meat</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Chicken', this)">Chicken</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Snacks', this)">Snacks</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Sweets', this)">Sweets</button>
+
+        <button class="category-btn"
+                onclick="filterCategory('Drinks', this)">Drinks</button>
+
+    </div>
+
+    <div class="food-grid" id="foodGrid"></div>
+
+    <!-- DATABASE FOOD DATA -->
+    <div id="foodData" hidden>
+
+        <div class="food-data"
+             th:each="food : ${foods}"
+             th:if="${food.available}"
+             th:attr="
+                data-id=${food.id},
+                data-name=${food.name},
+                data-category=${food.category != null ? food.category.name : ''},
+                data-price=${food.price},
+                data-image=${food.image},
+                data-description=${food.description}">
+        </div>
+
+    </div>
+
+    <!-- SHOPPING CART -->
+    <section class="cart-section" id="cart">
+
+        <h2 class="section-title">🛒 My Shopping Cart</h2>
+
+        <div id="cartItems">
+            <p class="empty">Your cart is empty.</p>
+        </div>
+
+        <div class="cart-total">
+            Total: ৳<span id="cartTotal">0</span>
+        </div>
+
+        <div class="cart-actions">
+
+            <button class="clear-btn" onclick="clearCart()">
+                Clear Cart
+            </button>
+
+            <button class="checkout-btn" onclick="checkout()">
+                Proceed to Checkout
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<div id="toastMessage" class="toast-message"></div>
+
+<footer>
+    <p>© 2026 AHAR | Taste of Bengal</p>
+    <p>Enjoy the Authentic Flavors of Bangladesh</p>
+
+    <p style="margin-top: 15px;">
+        <a href="/admin"
+           style="color: white; text-decoration: none; font-weight: bold;">
+            Admin Login
+        </a>
+    </p>
+</footer>
+
+<script>
+
+    // LOAD FOOD DATA FROM DATABASE
+
+    const foods = Array.from(
+        document.querySelectorAll("#foodData .food-data")
+    ).map(element => {
+
+        let image = element.dataset.image || "";
+
+        if (image && !image.startsWith("/") &&
+            !image.startsWith("http")) {
+            image = "/images/" + image;
+        }
+
+        return {
+            id: Number(element.dataset.id),
+            name: element.dataset.name || "",
+            category: element.dataset.category || "",
+            price: Number(element.dataset.price || 0),
+            image: image,
+            description: element.dataset.description || ""
+        };
+    });
+
+    let selectedCategory = "All";
+
+
+    // LOAD AND NORMALIZE CART
+
+    function getCart() {
+
+        try {
+
+            const storedCart = JSON.parse(
+                localStorage.getItem("aharCart") || "[]"
+            );
+
+            if (!Array.isArray(storedCart)) {
+                return [];
+            }
+
+            return storedCart
+                .filter(item =>
+                    item &&
+                    typeof item.name === "string" &&
+                    Number.isFinite(Number(item.price)) &&
+                    Number(item.quantity) > 0
+                )
+                .map(item => {
+
+                    const matchingFood = foods.find(
+                        food => food.name === item.name
+                    );
+
+                    return {
+                        name: item.name,
+                        price: Number(item.price),
+                        image: item.image || matchingFood?.image || "",
+                        quantity: Number(item.quantity)
+                    };
+                });
+
+        } catch (error) {
+            return [];
+        }
+    }
+
+    let cart = getCart();
+
+
+    // TOAST NOTIFICATION
+
+    function showNotification(message) {
+
+        const toast = document.getElementById("toastMessage");
+
+        toast.textContent = "✓ " + message;
+        toast.classList.add("show");
+
+        clearTimeout(window.toastTimer);
+
+        window.toastTimer = setTimeout(function() {
+            toast.classList.remove("show");
+        }, 2500);
+    }
+
+
+    // DISPLAY FOOD
+
+    function displayFoods() {
+
+        const search = document.getElementById("searchInput")
+            .value.toLowerCase().trim();
+
+        const grid = document.getElementById("foodGrid");
+
+        grid.innerHTML = "";
+
+        const filtered = foods.filter(food => {
+
+            const categoryMatch =
+                selectedCategory === "All" ||
+                food.category.toLowerCase() ===
+                selectedCategory.toLowerCase();
+
+            const searchMatch =
+                food.name.toLowerCase().includes(search) ||
+                food.category.toLowerCase().includes(search);
+
+            return categoryMatch && searchMatch;
+        });
+
+        if (filtered.length === 0) {
+
+            grid.innerHTML =
+                '<p class="empty">No food found.</p>';
+
+            return;
+        }
+
+        filtered.forEach(food => {
+
+            const card = document.createElement("div");
+            card.className = "food-card";
+
+            const img = document.createElement("img");
+
+            img.src = food.image;
+            img.alt = food.name;
+
+            img.onerror = function() {
+                this.style.display = "none";
+            };
+
+            const info = document.createElement("div");
+            info.className = "food-info";
+
+            const title = document.createElement("h3");
+            title.textContent = food.name;
+
+            const description = document.createElement("p");
+            description.textContent = food.description;
+
+            const bottom = document.createElement("div");
+            bottom.className = "food-bottom";
+
+            const price = document.createElement("span");
+            price.className = "price";
+            price.textContent = "৳" + food.price;
+
+            const button = document.createElement("button");
+            button.className = "add-btn";
+            button.textContent = "Add to Cart";
+
+            button.onclick = function() {
+                addToCart(food.id);
+            };
+
+            bottom.append(price, button);
+            info.append(title, description, bottom);
+            card.append(img, info);
+
+            grid.appendChild(card);
+        });
+    }
+
+
+    // CATEGORY FILTER
+
+    function filterCategory(category, button) {
+
+        selectedCategory = category;
+
+        document.querySelectorAll(".category-btn")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        displayFoods();
+    }
+
+
+    // ADD TO CART
+
+    function addToCart(id) {
+
+        const food = foods.find(item => item.id === id);
+
+        if (!food) return;
+
+        const existing = cart.find(
+            item => item.name === food.name
+        );
+
+        if (existing) {
+
+            existing.quantity++;
+
+        } else {
+
+            cart.push({
+                name: food.name,
+                price: food.price,
+                image: food.image,
+                quantity: 1
+            });
+        }
+
+        saveCart();
+        renderCart();
+
+        showNotification(food.name + " added to your cart!");
+    }
+
+
+    // SAVE CART
+
+    function saveCart() {
+
+        localStorage.setItem(
+            "aharCart",
+            JSON.stringify(cart)
+        );
+    }
+
+
+    // DISPLAY CART
+
+    function renderCart() {
+
+        const container = document.getElementById("cartItems");
+
+        container.innerHTML = "";
+
+        let total = 0;
+        let count = 0;
+
+        if (cart.length === 0) {
+
+            container.innerHTML =
+                '<p class="empty">Your cart is empty.</p>';
+        }
+
+        cart.forEach((item, index) => {
+
+            const subtotal = item.price * item.quantity;
+
+            total += subtotal;
+            count += item.quantity;
+
+            const row = document.createElement("div");
+            row.className = "cart-item";
+
+            const name = document.createElement("strong");
+            name.className = "cart-item-name";
+            name.textContent = item.name;
+
+            const price = document.createElement("span");
+            price.className = "cart-item-price";
+            price.textContent = "৳" + subtotal;
+
+            const quantity = document.createElement("div");
+            quantity.className = "quantity";
+
+            const minus = document.createElement("button");
+            minus.textContent = "−";
+            minus.onclick = () => changeQuantity(index, -1);
+
+            const qty = document.createElement("span");
+            qty.textContent = item.quantity;
+
+            const plus = document.createElement("button");
+            plus.textContent = "+";
+            plus.onclick = () => changeQuantity(index, 1);
+
+            const remove = document.createElement("button");
+            remove.textContent = "Remove";
+            remove.className = "remove-btn";
+            remove.onclick = () => removeItem(index);
+
+            quantity.append(minus, qty, plus, remove);
+
+            row.append(name, price, quantity);
+
+            container.appendChild(row);
+        });
+
+        document.getElementById("cartTotal").textContent = total;
+        document.getElementById("cartCount").textContent = count;
+    }
+
+
+    // CHANGE QUANTITY
+
+    function changeQuantity(index, amount) {
+
+        if (!cart[index]) return;
+
+        cart[index].quantity += amount;
+
+        if (cart[index].quantity <= 0) {
+            cart.splice(index, 1);
+        }
+
+        saveCart();
+        renderCart();
+    }
+
+
+    // REMOVE ITEM
+
+    function removeItem(index) {
+
+        if (index < 0 || index >= cart.length) return;
+
+        const removedName = cart[index].name;
+
+        cart.splice(index, 1);
+
+        saveCart();
+        renderCart();
+
+        showNotification(removedName + " removed from your cart!");
+    }
+
+
+    // CLEAR CART
+
+    function clearCart() {
+
+        if (cart.length === 0) {
+            showNotification("Your cart is already empty!");
+            return;
+        }
+
+        cart = [];
+
+        saveCart();
+        renderCart();
+
+        showNotification("Your cart has been cleared!");
+    }
+
+
+    // CHECKOUT
+
+    function checkout() {
+
+        if (cart.length === 0) {
+
+            showNotification("Please add food to your cart first!");
+            return;
+        }
+
+        window.location.href = "/checkout";
+    }
+
+
+    // SEARCH
+
+    document.getElementById("searchInput")
+        .addEventListener("input", displayFoods);
+
+
+    // INITIAL LOAD
+
+    saveCart();
+    displayFoods();
+    renderCart();
+
+</script>
+
+</body>
+</html>

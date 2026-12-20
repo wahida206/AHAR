@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHAR | Lucky Bite</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0fff4, #fff8e7);
+            color: #26352b;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: #176b3a;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            color: white;
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #ffe28a;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 45px auto;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .heading {
+            color: #176b3a;
+            font-size: 36px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #66736a;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .test-badge {
+            display: inline-block;
+            background: #fff0c2;
+            color: #805b00;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .wheel-area {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin: 35px auto;
+        }
+
+        .pointer {
+            position: absolute;
+            z-index: 5;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 38px solid #e63946;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 9px solid white;
+            outline: 5px solid #176b3a;
+            position: relative;
+
+            background: conic-gradient(
+                    #f9c74f 0deg 45deg,
+                    #90be6d 45deg 90deg,
+                    #43aa8b 90deg 135deg,
+                    #577590 135deg 180deg,
+                    #f9844a 180deg 225deg,
+                    #f9c74f 225deg 270deg,
+                    #90be6d 270deg 315deg,
+                    #f94144 315deg 360deg
+            );
+
+            transition: transform 5s cubic-bezier(.15,.75,.15,1);
+            box-shadow: 0 10px 25px #0002;
+        }
+
+        .wheel-label {
+            position: absolute;
+            width: 100px;
+            left: 50%;
+            top: 50%;
+            margin-left: -50px;
+            margin-top: -14px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #17251c;
+            text-align: center;
+            transform-origin: center;
+        }
+
+        .wheel-center {
+            position: absolute;
+            z-index: 3;
+            width: 85px;
+            height: 85px;
+            background: white;
+            border: 6px solid #176b3a;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #176b3a;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .spin-btn {
+            background: #176b3a;
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: .3s;
+        }
+
+        .spin-btn:hover {
+            background: #0d4f29;
+            transform: scale(1.05);
+        }
+
+        .spin-btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            display: none;
+            background: white;
+            max-width: 450px;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px #0001;
+        }
+
+        .result h2 {
+            color: #176b3a;
+            margin-bottom: 12px;
+        }
+
+        .coupon-code {
+            background: #fff3cf;
+            border: 2px dashed #d69e18;
+            padding: 13px;
+            margin: 15px 0;
+            font-size: 21px;
+            font-weight: bold;
+            color: #805b00;
+            letter-spacing: 2px;
+            user-select: text;
+        }
+
+        .copy-btn {
+            background: #e9f7ed;
+            color: #176b3a;
+            border: 1px solid #176b3a;
+            padding: 9px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .copy-btn:hover {
+            background: #d4f0dc;
+        }
+
+        .copy-status {
+            color: #176b3a;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 12px;
+            min-height: 20px;
+        }
+
+        .small-text {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        @media(max-width: 450px) {
+            .wheel-area {
+                width: 290px;
+                height: 290px;
+            }
+
+            .wheel-label {
+                font-size: 10px;
+                width: 85px;
+                margin-left: -42px;
+            }
+
+            .heading {
+                font-size: 29px;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            nav a {
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">AHAR 🍛</div>
+
+    <div>
+        <a th:href="@{/home}">Home</a>
+        <a th:href="@{/profile}">My Profile</a>
+        <a th:href="@{/checkout}">Checkout</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1 class="heading">🎡 AHAR Lucky Bite</h1>
+
+    <p class="subtitle">
+        Feeling lucky? Spin the wheel and win exciting food rewards!
+        <br>
+        Spin and collect your special rewards.
+    </p>
+
+    <div class="test-badge" id="modeBadge">
+        DEVELOPER TEST MODE
+    </div>
+
+    <div class="wheel-area">
+
+        <div class="pointer"></div>
+
+        <div class="wheel" id="wheel">
+
+            <div class="wheel-label"
+                 style="transform:rotate(0deg) translateY(-125px)">
+                10% OFF
+            </div>
+
+            <div class="wheel-label"
+                 style="transform:rotate(45deg) translateY(-125px) rotate(-45deg)">
+                Free Delivery
+            </div>
+
+            <div class="wheel-label"
+                 style="transform:rotate(90deg) translateY(-125px) rotate(-90deg)">
+                Free Doi
+            </div>
+
+            <div class="wheel-label"
+                 style="transform:rotate(135deg) translateY(-125px) rotate(-135deg)">
+                ৳30 OFF
+            </div>
+
+            <div class="wheel-label"
+                 style="transform:rotate(180deg) translateY(-125px) rotate(-180deg)">
+                Free Borhani
+            </div>
+
+            <div class="wheel-label"
+                 style="transform:rotate(225deg) translateY(-125px) rotate(-225deg)">
+                20 Points
+            </div>
+
+            <div class="wheel-label"
+                 style="transform:rotate(270deg) translateY(-125px) rotate(-270deg)">
+                Free Snack
+            </div>
+
+            <div class="wheel-label"
+                 style="transform:rotate(315deg) translateY(-125px) rotate(-315deg)">
+                Try Again
+            </div>
+
+        </div>
+
+        <div class="wheel-center">AHAR</div>
+
+    </div>
+
+    <button class="spin-btn" id="spinBtn" onclick="spinWheel()">
+        SPIN NOW 🎁
+    </button>
+
+    <div class="result" id="result">
+
+        <h2 id="rewardTitle">Congratulations!</h2>
+
+        <p id="rewardMessage"></p>
+
+        <div class="coupon-code" id="couponCode"></div>
+
+        <button class="copy-btn" id="copyBtn" onclick="copyCoupon()">
+            Copy Coupon Code
+        </button>
+
+        <p class="copy-status" id="copyStatus"></p>
+
+        <p class="small-text" id="expiryText" style="margin-top:15px"></p>
+
+    </div>
+
+    <p class="small-text" style="margin-top:25px">
+        Your rewards are saved in this browser for this demo.
+    </p>
+
+</div>
+
+<script>
+
+    // DEVELOPER TEST MODE
+    // Testing শেষ হলে false করে দেবে।
+    const TEST_MODE = true;
+
+    const rewards = [
+        {
+            name: "10% OFF",
+            message: "You won 10% discount!",
+            type: "discount",
+            value: 10
+        },
+        {
+            name: "Free Delivery",
+            message: "Your delivery charge is free!",
+            type: "delivery",
+            value: 0
+        },
+        {
+            name: "Free Mishti Doi",
+            message: "Enjoy a free Mishti Doi!",
+            type: "item",
+            value: 0
+        },
+        {
+            name: "৳30 OFF",
+            message: "You won ৳30 discount!",
+            type: "discount",
+            value: 30
+        },
+        {
+            name: "Free Borhani",
+            message: "Enjoy a free Borhani!",
+            type: "item",
+            value: 0
+        },
+        {
+            name: "20 Bonus Points",
+            message: "You won 20 bonus points!",
+            type: "points",
+            value: 20
+        },
+        {
+            name: "Free Snack",
+            message: "Enjoy a free snack!",
+            type: "item",
+            value: 0
+        },
+        {
+            name: "Try Again",
+            message: "Better luck next time!",
+            type: "none",
+            value: 0
+        }
+    ];
+
+    let currentRotation = 0;
+    let spinning = false;
+    let lastGeneratedCoupon = "";
+
+    function getToday() {
+        const now = new Date();
+
+        return now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+    }
+
+    function checkDailySpin() {
+
+        const button = document.getElementById("spinBtn");
+        const badge = document.getElementById("modeBadge");
+
+        if (TEST_MODE) {
+            button.disabled = false;
+            button.innerText = "TEST SPIN 🎡";
+            badge.style.display = "inline-block";
+            return;
+        }
+
+        badge.style.display = "none";
+
+        const lastSpin = localStorage.getItem("aharLastSpin");
+
+        if (lastSpin === getToday()) {
+            button.disabled = true;
+            button.innerText = "COME BACK TOMORROW";
+        }
+    }
+
+    function spinWheel() {
+
+        if (spinning) return;
+
+        if (!TEST_MODE &&
+            localStorage.getItem("aharLastSpin") === getToday()) {
+
+            alert("You have already used today's spin. Come back tomorrow!");
+            return;
+        }
+
+        spinning = true;
+
+        const button = document.getElementById("spinBtn");
+        const wheel = document.getElementById("wheel");
+        const result = document.getElementById("result");
+
+        result.style.display = "none";
+
+        button.disabled = true;
+        button.innerText = "SPINNING...";
+
+        const index = Math.floor(Math.random() * rewards.length);
+        const reward = rewards[index];
+
+        const targetAngle =
+            (360 - (index * 45 + 22.5) -
+                (currentRotation % 360) + 360) % 360;
+
+        currentRotation += 360 * 6 + targetAngle;
+
+        wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+        setTimeout(() => {
+
+            showReward(reward);
+
+            if (!TEST_MODE) {
+                localStorage.setItem("aharLastSpin", getToday());
+                button.innerText = "COME BACK TOMORROW";
+                button.disabled = true;
+            } else {
+                button.innerText = "SPIN AGAIN 🎡";
+                button.disabled = false;
+            }
+
+            spinning = false;
+
+        }, 5200);
+    }
+
+    function showReward(reward) {
+
+        const result = document.getElementById("result");
+        const codeBox = document.getElementById("couponCode");
+        const message = document.getElementById("rewardMessage");
+        const expiry = document.getElementById("expiryText");
+        const copyBtn = document.getElementById("copyBtn");
+        const copyStatus = document.getElementById("copyStatus");
+
+        document.getElementById("rewardTitle").innerText =
+            reward.type === "none"
+                ? "Good Luck Next Time!"
+                : "🎉 Congratulations!";
+
+        message.innerText = reward.message;
+        copyStatus.innerText = "";
+
+        if (reward.type !== "none") {
+
+            const code = "AHAR" +
+                Math.random().toString(36).substring(2, 8).toUpperCase();
+
+            const today = new Date();
+            const expiryDate = new Date(today);
+
+            expiryDate.setDate(expiryDate.getDate() + 7);
+
+            const coupon = {
+                code: code,
+                reward: reward.name,
+                type: reward.type,
+                value: reward.value,
+                expiry: expiryDate.toISOString().slice(0, 10),
+                used: false
+            };
+
+            const coupons = JSON.parse(
+                localStorage.getItem("aharCoupons") || "[]"
+            );
+
+            coupons.push(coupon);
+
+            localStorage.setItem(
+                "aharCoupons",
+                JSON.stringify(coupons)
+            );
+
+            lastGeneratedCoupon = code;
+
+            codeBox.style.display = "block";
+            codeBox.innerText = code;
+
+            copyBtn.style.display = "inline-block";
+
+            expiry.innerText =
+                "Coupon saved! Valid for 7 days. Check your profile.";
+
+        } else {
+
+            lastGeneratedCoupon = "";
+
+            codeBox.style.display = "none";
+            copyBtn.style.display = "none";
+
+            expiry.innerText =
+                "No coupon this time. You can try again in Test Mode.";
+        }
+
+        result.style.display = "block";
+
+        result.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+    // Updated Coupon Copy Function
+    // Uses legacy copy method instead of Clipboard API permission.
+    function copyCoupon() {
+
+        if (!lastGeneratedCoupon) return;
+
+        const status = document.getElementById("copyStatus");
+        const codeBox = document.getElementById("couponCode");
+
+        const tempInput = document.createElement("textarea");
+
+        tempInput.value = lastGeneratedCoupon;
+        tempInput.style.position = "fixed";
+        tempInput.style.left = "-9999px";
+        tempInput.style.top = "0";
+        tempInput.setAttribute("readonly", "");
+
+        document.body.appendChild(tempInput);
+
+        tempInput.focus();
+        tempInput.select();
+        tempInput.setSelectionRange(0, tempInput.value.length);
+
+        let copied = false;
+
+        try {
+            copied = document.execCommand("copy");
+        } catch (error) {
+            copied = false;
+        }
+
+        document.body.removeChild(tempInput);
+
+        if (copied) {
+
+            status.innerText = "✓ Coupon Copied Successfully!";
+
+        } else {
+
+            status.innerText =
+                "Automatic copy unavailable. Coupon selected below. Press Ctrl + C.";
+
+            const range = document.createRange();
+
+            range.selectNodeContents(codeBox);
+
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+    }
+
+    checkDailySpin();
+
+</script>
+
+</body>
+</html>

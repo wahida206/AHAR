@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHAR | My Profile</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7f2;
+            color: #263b2b;
+        }
+
+        header {
+            background: #174d2b;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 { font-size: 27px; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+            font-weight: bold;
+        }
+
+        nav a:hover { color: #c8e6a0; }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #00000010;
+            margin-bottom: 22px;
+        }
+
+        .profile-top {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .avatar {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            background: #dcebd7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-size: 55px;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info { flex: 1; }
+
+        .profile-info h1 {
+            color: #174d2b;
+            margin-bottom: 10px;
+        }
+
+        .profile-info p {
+            color: #777;
+            margin-bottom: 7px;
+        }
+
+        h2.section-title {
+            color: #174d2b;
+            margin: 30px 0 17px;
+        }
+
+        h3 {
+            color: #28633a;
+            margin-bottom: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 17px;
+        }
+
+        .stat {
+            font-size: 30px;
+            font-weight: bold;
+            color: #174d2b;
+        }
+
+        .muted {
+            color: #777;
+            font-size: 14px;
+            margin-top: 7px;
+        }
+
+        button {
+            background: #236537;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 5px 5px 5px 0;
+            font-weight: bold;
+        }
+
+        button:hover { background: #174d2b; }
+
+        .danger { background: #b83b3b; }
+        .danger:hover { background: #922b2b; }
+        .secondary { background: #68766b; }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-family: inherit;
+        }
+
+        label {
+            font-weight: bold;
+            color: #31583a;
+        }
+
+        .hidden { display: none !important; }
+
+        .address-card, .order-card {
+            border: 1px solid #e4e9e1;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 13px;
+        }
+
+        .address-card p, .order-card p {
+            margin: 8px 0;
+            color: #666;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e2f0dd;
+            color: #236537;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff1cc;
+            color: #926300;
+        }
+
+        .cancelled {
+            background: #f9dddd;
+            color: #a12d2d;
+        }
+
+        .order-details {
+            background: #f5f8f3;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 12px;
+        }
+
+        .empty {
+            color: #888;
+            padding: 15px 0;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #174d2b;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px #0003;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: .25s;
+        }
+
+        .notification.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        footer {
+            background: #174d2b;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 45px;
+        }
+
+        @media(max-width: 600px) {
+            header { justify-content: center; }
+            nav { text-align: center; }
+            nav a {
+                display: inline-block;
+                margin: 7px;
+            }
+            .profile-top {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>AHAR</h2>
+    <nav>
+        <a href="/home">Home</a>
+        <a href="/home#categories">Food Menu</a>
+        <a href="/contact">Contact</a>
+        <a href="/profile">My Profile</a>
+    </nav>
+</header>
+
+<div id="notification" class="notification"></div>
+
+<div class="container">
+
+    <div class="card">
+        <div class="profile-top">
+
+            <div class="avatar" id="avatarBox">👤</div>
+
+            <div class="profile-info">
+                <h1 id="displayName">Customer</h1>
+                <p id="displayEmail">Email not added</p>
+                <p id="displayPhone">Phone not added</p>
+
+                <button onclick="toggleEdit()">Edit Profile</button>
+
+                <button class="secondary"
+                        onclick="document.getElementById('photoInput').click()">
+                    Change Picture
+                </button>
+
+                <input type="file" id="photoInput"
+                       accept="image/*" class="hidden"
+                       onchange="changePhoto(event)">
+
+                <button class="danger" onclick="removePhoto()">
+                    Remove Picture
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card hidden" id="editSection">
+        <h2 class="section-title">Edit My Profile</h2>
+
+        <label>Full Name</label>
+        <input id="nameInput" type="text" placeholder="Enter your name">
+
+        <label>Email Address</label>
+        <input id="emailInput" type="email" placeholder="Enter email address">
+
+        <label>Phone Number</label>
+        <input id="phoneInput" type="tel" placeholder="Enter phone number">
+
+        <button onclick="saveProfile()">Save Changes</button>
+        <button class="secondary" onclick="toggleEdit()">Cancel</button>
+    </div>
+
+    <h2 class="section-title">My Dashboard</h2>
+
+    <div class="grid">
+        <div class="card">
+            <h3>📦 Total Orders</h3>
+            <div class="stat" id="orderCount">0</div>
+            <p class="muted">Your total orders</p>
+        </div>
+
+        <div class="card">
+            <h3>📍 Saved Addresses</h3>
+            <div class="stat" id="addressCount">0</div>
+            <p class="muted">Your delivery locations</p>
+        </div>
+    </div>
+
+    <h2 class="section-title">📍 My Delivery Addresses</h2>
+
+    <div class="card">
+        <h3>Add a New Address</h3>
+
+        <label>Address Name</label>
+        <input id="addressName" placeholder="Home / Office">
+
+        <label>Full Delivery Address</label>
+        <textarea id="addressText" rows="3"
+                  placeholder="House, Road, Area, District"></textarea>
+
+        <label>Delivery Phone Number</label>
+        <input id="addressPhone" placeholder="Enter phone number">
+
+        <button onclick="addAddress()">Save Address</button>
+
+        <hr>
+
+        <h3 style="margin-top:20px;">My Saved Addresses</h3>
+        <div id="addressList"></div>
+    </div>
+
+    <h2 class="section-title">📦 My Order History</h2>
+
+    <div class="card">
+        <h3>My Previous Orders</h3>
+        <p class="muted">
+            Your food orders and confirmation details will appear here.
+        </p>
+        <div id="orderList"></div>
+    </div>
+
+    <h2 class="section-title">My Account</h2>
+
+    <div class="card">
+        <h3>Account Information</h3>
+        <p class="muted">
+            Your profile information is currently saved in this browser.
+        </p>
+
+        <button class="danger" onclick="clearProfileOnly()">
+            Clear Profile Information
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 AHAR | Bengali Food Ordering Website</p>
+</footer>
+
+<script>
+
+    // NOTIFICATION
+
+    let notificationTimer;
+
+    function showNotification(message) {
+        const notification = document.getElementById("notification");
+
+        notification.textContent = message;
+        notification.classList.add("show");
+
+        clearTimeout(notificationTimer);
+
+        notificationTimer = setTimeout(() => {
+            notification.classList.remove("show");
+        }, 2500);
+    }
+
+    // LOCAL STORAGE
+
+    function getArray(key) {
+        try {
+            const data = JSON.parse(localStorage.getItem(key) || "[]");
+            return Array.isArray(data) ? data : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    // PROFILE
+
+    function loadProfile() {
+        const name = localStorage.getItem("aharProfileName") || "";
+        const email = localStorage.getItem("aharProfileEmail") || "";
+        const phone = localStorage.getItem("aharProfilePhone") || "";
+
+        document.getElementById("displayName").textContent = name || "Customer";
+        document.getElementById("displayEmail").textContent = email || "Email not added";
+        document.getElementById("displayPhone").textContent = phone || "Phone not added";
+
+        document.getElementById("nameInput").value = name;
+        document.getElementById("emailInput").value = email;
+        document.getElementById("phoneInput").value = phone;
+
+        const photo = localStorage.getItem("aharProfilePhoto");
+        const avatar = document.getElementById("avatarBox");
+
+        if (photo) {
+            const img = document.createElement("img");
+            img.src = photo;
+            img.alt = "Profile picture";
+            avatar.replaceChildren(img);
+        } else {
+            avatar.textContent = "👤";
+        }
+    }
+
+    function toggleEdit() {
+        document.getElementById("editSection").classList.toggle("hidden");
+    }
+
+    function saveProfile() {
+        const name = document.getElementById("nameInput").value.trim();
+        const email = document.getElementById("emailInput").value.trim();
+        const phone = document.getElementById("phoneInput").value.trim();
+
+        if (!name) {
+            showNotification("Please enter your name.");
+            return;
+        }
+
+        localStorage.setItem("aharProfileName", name);
+        localStorage.setItem("aharProfileEmail", email);
+        localStorage.setItem("aharProfilePhone", phone);
+
+        loadProfile();
+        document.getElementById("editSection").classList.add("hidden");
+
+        showNotification("Profile updated successfully!");
+    }
+
+    // PROFILE PICTURE
+
+    function changePhoto(event) {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            showNotification("Please select an image file.");
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            showNotification("Please choose an image smaller than 2 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            try {
+                localStorage.setItem("aharProfilePhoto", e.target.result);
+                loadProfile();
+                showNotification("Profile picture saved!");
+            } catch(error) {
+                showNotification("Unable to save image. Try a smaller image.");
+            }
+        };
+
+        reader.readAsDataURL(file);
+        event.target.value = "";
+    }
+
+    function removePhoto() {
+        localStorage.removeItem("aharProfilePhoto");
+        loadProfile();
+        showNotification("Profile picture removed!");
+    }
+
+    // DELIVERY ADDRESSES
+
+    function addAddress() {
+        const name = document.getElementById("addressName").value.trim();
+        const address = document.getElementById("addressText").value.trim();
+        const phone = document.getElementById("addressPhone").value.trim();
+
+        if (!name || !address) {
+            showNotification("Please enter address name and full address.");
+            return;
+        }
+
+        const addresses = getArray("aharSavedAddresses");
+
+        addresses.push({
+            id: Date.now(),
+            name: name,
+            address: address,
+            phone: phone
+        });
+
+        localStorage.setItem("aharSavedAddresses", JSON.stringify(addresses));
+
+        document.getElementById("addressName").value = "";
+        document.getElementById("addressText").value = "";
+        document.getElementById("addressPhone").value = "";
+
+        loadAddresses();
+        showNotification("Address saved successfully!");
+    }
+
+    function loadAddresses() {
+        const addresses = getArray("aharSavedAddresses");
+        const container = document.getElementById("addressList");
+
+        container.innerHTML = "";
+        document.getElementById("addressCount").textContent = addresses.length;
+
+        if (addresses.length === 0) {
+            container.innerHTML = '<p class="empty">No saved addresses yet.</p>';
+            return;
+        }
+
+        addresses.forEach(item => {
+            const box = document.createElement("div");
+            box.className = "address-card";
+
+            const title = document.createElement("h3");
+            title.textContent = "📍 " + (item.name || "Address");
+
+            const address = document.createElement("p");
+            address.textContent = item.address || "";
+
+            const phone = document.createElement("p");
+            phone.textContent = "Phone: " + (item.phone || "Not added");
+
+            const remove = document.createElement("button");
+            remove.textContent = "Delete";
+            remove.className = "danger";
+            remove.onclick = () => deleteAddress(item.id);
+
+            box.append(title, address, phone, remove);
+            container.appendChild(box);
+        });
+    }
+
+    function deleteAddress(id) {
+        const addresses = getArray("aharSavedAddresses")
+            .filter(item => String(item.id) !== String(id));
+
+        localStorage.setItem("aharSavedAddresses", JSON.stringify(addresses));
+
+        loadAddresses();
+        showNotification("Address deleted successfully!");
+    }
+
+    // ORDER HISTORY
+
+    function loadOrders() {
+        const orders = getArray("aharOrders");
+        const container = document.getElementById("orderList");
+
+        document.getElementById("orderCount").textContent = orders.length;
+        container.innerHTML = "";
+
+        if (orders.length === 0) {
+            container.innerHTML =
+                '<p class="empty">No orders found yet. Start ordering delicious food!</p>';
+            return;
+        }
+
+        [...orders].reverse().forEach(order => {
+            const box = document.createElement("div");
+            box.className = "order-card";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Order #" + (order.orderId || order.id || "N/A");
+
+            const date = document.createElement("p");
+            date.textContent = "Date: " + (order.orderDate || order.date || "Not available");
+
+            const status = document.createElement("span");
+            const orderStatus = order.status || "Pending";
+
+            status.className = "status";
+            status.textContent = "Status: " + orderStatus;
+
+            if (orderStatus.toLowerCase().includes("cancel")) {
+                status.classList.add("cancelled");
+            } else if (orderStatus.toLowerCase().includes("pending")) {
+                status.classList.add("pending");
+            }
+
+            const itemsBox = document.createElement("div");
+            itemsBox.className = "order-details";
+
+            const itemHeading = document.createElement("strong");
+            itemHeading.textContent = "Ordered Items";
+            itemsBox.appendChild(itemHeading);
+
+            const products = Array.isArray(order.items) ? order.items : [];
+
+            products.forEach(product => {
+                const line = document.createElement("p");
+                line.textContent =
+                    (product.name || "Food item") +
+                    " × " + (product.quantity || 1) +
+                    " — ৳" + (Number(product.price) || 0);
+
+                itemsBox.appendChild(line);
+            });
+
+            if (products.length === 0) {
+                const empty = document.createElement("p");
+                empty.textContent = "Item details not available.";
+                itemsBox.appendChild(empty);
+            }
+
+            const total = document.createElement("h3");
+            total.textContent = "Total: ৳" +
+                (Number(order.total) || 0);
+
+            const delivery = document.createElement("p");
+            delivery.textContent = "Delivery Address: " +
+                (order.address || "Not available");
+
+            const confirmation = document.createElement("p");
+            confirmation.textContent = "Confirmation: " +
+                (order.confirmation || "Awaiting confirmation");
+
+            const details = document.createElement("div");
+            details.className = "order-details";
+            details.append(delivery, confirmation);
+
+            box.append(heading, date, status, itemsBox, total, details);
+            container.appendChild(box);
+        });
+    }
+
+    // CLEAR PROFILE INFORMATION
+
+    function clearProfileOnly() {
+        [
+            "aharProfileName",
+            "aharProfileEmail",
+            "aharProfilePhone",
+            "aharProfilePhoto"
+        ].forEach(key => localStorage.removeItem(key));
+
+        loadProfile();
+        showNotification("Profile information cleared successfully!");
+    }
+
+    // INITIALIZE
+
+    function refreshProfile() {
+        loadProfile();
+        loadAddresses();
+        loadOrders();
+    }
+
+    refreshProfile();
+
+</script>
+
+</body>
+</html>

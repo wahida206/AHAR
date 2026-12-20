@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHAR | Bengali Food Menu</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: #f4f9f1;
+            color: #344b36;
+        }
+
+        header {
+            background: #dcebd5;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+        }
+
+        header h2 {
+            color: #355e3b;
+            font-size: 28px;
+        }
+
+        header a {
+            color: #355e3b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .cart-nav {
+            background: #426c43;
+            color: white !important;
+            padding: 10px 17px;
+            border-radius: 25px;
+        }
+
+        .hero {
+            background: #e7f1df;
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .hero h1 {
+            color: #355e3b;
+            font-size: 36px;
+            margin-bottom: 12px;
+            text-transform: capitalize;
+        }
+
+        .hero p { color: #61745f; }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #a9c99b;
+            color: #294b30;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .food-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .food-container h2 {
+            text-align: center;
+            color: #355e3b;
+            margin-bottom: 30px;
+            font-size: 27px;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+        }
+
+        .food-card {
+            background: white;
+            border: 1px solid #e0ebd9;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(65,100,65,.08);
+            transition: .3s;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .food-card img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            background: #e7f1df;
+        }
+
+        .food-info { padding: 17px; }
+
+        .food-info h3 {
+            color: #355e3b;
+            margin-bottom: 9px;
+        }
+
+        .food-info p {
+            color: #687968;
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 42px;
+        }
+
+        .food-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .price {
+            color: #426c43;
+            font-weight: bold;
+            font-size: 19px;
+        }
+
+        .unit {
+            font-size: 11px;
+            color: #7a8978;
+        }
+
+        .add-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 11px;
+            border: none;
+            border-radius: 7px;
+            background: #54865b;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .add-btn:hover { background: #315d3a; }
+
+        /* SHOPPING CART */
+
+        .cart-section {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(65,100,65,.08);
+        }
+
+        .cart-section h2 {
+            text-align: center;
+            color: #355e3b;
+            margin-bottom: 25px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 5px;
+            border-bottom: 1px solid #e5eee1;
+        }
+
+        .cart-item-info { flex: 1; }
+
+        .cart-item-info h4 {
+            color: #355e3b;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-info p {
+            color: #687968;
+            font-size: 13px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-controls button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 5px;
+            background: #dcebd5;
+            color: #315d3a;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .remove-btn {
+            border: none;
+            background: #fce5e2;
+            color: #b33b32;
+            padding: 8px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            padding-top: 18px;
+            border-top: 2px solid #dcebd5;
+            font-size: 21px;
+            font-weight: bold;
+            color: #355e3b;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #71836d;
+        }
+
+        .clear-cart {
+            margin-top: 20px;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #fce5e2;
+            color: #a63a32;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .toast-message {
+            position: fixed;
+            top: 90px;
+            right: 25px;
+            background: #315d3a;
+            color: white;
+            padding: 15px 22px;
+            border-radius: 10px;
+            box-shadow: 0 5px 18px rgba(0,0,0,.2);
+            z-index: 9999;
+            opacity: 0;
+            transform: translateX(120%);
+            transition: .4s ease;
+            pointer-events: none;
+        }
+
+        .toast-message.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        footer {
+            background: #dcebd5;
+            color: #355e3b;
+            text-align: center;
+            padding: 22px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            .hero h1 { font-size: 28px; }
+
+            header {
+                padding: 17px 5%;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .cart-item {
+                flex-wrap: wrap;
+            }
+
+            .toast-message {
+                right: 12px;
+                left: 12px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body th:attr="data-category=${categoryName}">
+
+<header>
+    <h2>AHAR</h2>
+    <a href="/home">← Back to Home</a>
+
+    <a href="#shopping-cart" class="cart-nav">
+        🛒 Cart (<span id="cartCount">0</span>)
+    </a>
+</header>
+
+<section class="hero">
+    <h1 id="categoryTitle">Food Category</h1>
+    <p>Discover the authentic taste of Bangladesh.</p>
+    <a href="/home" class="back-button">Explore More Categories</a>
+</section>
+
+<section class="food-container">
+    <h2>Explore Our Foods</h2>
+    <div class="food-grid" id="foodGrid"></div>
+
+    <div class="empty-message" id="emptyMessage" style="display:none;">
+        No food items found in this category.
+    </div>
+</section>
+
+<section class="cart-section" id="shopping-cart">
+    <h2>🛒 My Shopping Cart</h2>
+
+    <div id="cartItems">
+        <div class="empty-message">
+            Your cart is empty. Add some delicious food!
+        </div>
+    </div>
+
+    <div class="cart-total">
+        <span>Total Amount</span>
+        <span id="cartTotal">৳0</span>
+    </div>
+
+    <button class="clear-cart" onclick="clearCart()">
+        Clear Cart
+    </button>
+</section>
+
+<div id="toastMessage" class="toast-message"></div>
+
+<footer>
+    <p>© 2026 AHAR | Taste of Bangladesh</p>
+</footer>
+
+<script>
+
+    const foodMenu = {
+
+        rice: [
+            {name:"Plain Rice",image:"plain-rice.jpg",description:"Freshly cooked traditional white rice.",price:60},
+            {name:"Plain Polao",image:"plain-polao.jpg",description:"Fragrant rice cooked with ghee and spices.",price:120},
+            {name:"Ghee Rice",image:"ghee-rice.jpg",description:"Aromatic rice prepared with pure ghee.",price:150},
+            {name:"Beef Polao",image:"beef-polao.jpg",description:"Flavourful rice cooked with tender beef.",price:280}
+        ],
+
+        khichuri: [
+            {name:"Bhuna Khichuri",image:"bhuna-khichuri.jpg",description:"Rice and lentils cooked with roasted spices.",price:150},
+            {name:"Letka Khichuri",image:"letka-khichuri.jpg",description:"Soft and creamy traditional khichuri.",price:130},
+            {name:"Beef Khichuri",image:"beef-khichuri.jpg",description:"Rich khichuri served with tender beef.",price:290},
+            {name:"Chicken Khichuri",image:"chicken-khichuri.jpg",description:"Aromatic khichuri cooked with chicken.",price:230}
+        ],
+
+        biryani: [
+            {name:"Kacchi Biryani",image:"kacchi-biryani.jpg",description:"Traditional dum-cooked rice with marinated meat.",price:350},
+            {name:"Beef Biryani",image:"beef-biryani.jpg",description:"Spiced rice served with tender beef.",price:300},
+            {name:"Chicken Biryani",image:"chicken-biryani.jpg",description:"Flavourful biryani prepared with chicken.",price:260},
+            {name:"Morog Polao",image:"morog-polao.jpg",description:"Traditional chicken polao with aromatic spices.",price:300}
+        ],
+
+        tehari: [
+            {name:"Beef Tehari",image:"beef-tehari.jpg",description:"Dhakaiya-style rice cooked with beef and mustard oil.",price:220},
+            {name:"Chicken Tehari",image:"chicken-tehari.jpg",description:"Traditional spiced rice cooked with tender chicken.",price:180},
+            {name:"Mutton Tehari",image:"mutton-tehari.jpg",description:"Aromatic rice prepared with tender mutton.",price:280},
+            {name:"Aloo Beef Tehari",image:"aloo-tehari.jpg",description:"Beef tehari cooked with potatoes and spices.",price:240},
+            {name:"Egg Tehari",image:"egg-tehari.jpg",description:"Flavorful tehari prepared with egg.",price:160},
+            {name:"Special Beef Tehari",image:"special-beef-tehari.jpg",description:"Special beef tehari with extra meat.",price:280},
+            {name:"Old Dhaka Style Tehari",image:"old-dhaka-tehari.jpg",description:"Traditional Old Dhaka style tehari.",price:250},
+            {name:"Kacchi-Style Tehari",image:"kacchi-style-tehari.jpg",description:"Special tehari inspired by traditional kacchi.",price:300}
+        ],
+
+        fish: [
+            {name:"Shorshe Ilish",image:"shorshe-ilish.jpg",description:"Hilsa fish cooked in mustard paste.",price:550},
+            {name:"Ilish Bhapa",image:"ilish-bhapa.jpg",description:"Steamed hilsa with mustard and green chilli.",price:500},
+            {name:"Rui Fish Curry",image:"rui-fish-curry.jpg",description:"Traditional Bengali rohu fish curry.",price:250},
+            {name:"Chingri Malaikari",image:"chingri-malaikari.jpg",description:"Prawns cooked in creamy coconut gravy.",price:450}
+        ],
+
+        meat: [
+            {name:"Beef Kala Bhuna",image:"beef-kala-bhuna.jpg",description:"Slow-cooked beef with roasted spices.",price:350},
+            {name:"Beef Curry",image:"beef-curry.jpg",description:"Traditional Bengali beef curry.",price:280},
+            {name:"Mutton Curry",image:"mutton-curry.jpg",description:"Tender mutton cooked with aromatic spices.",price:380},
+            {name:"Beef Bhuna",image:"beef-bhuna.jpg",description:"Rich and spicy beef preparation.",price:320}
+        ],
+
+        chicken: [
+            {name:"Chicken Roast",image:"chicken-roast.jpg",description:"Traditional chicken roast with rich gravy.",price:180},
+            {name:"Chicken Curry",image:"chicken-curry.jpg",description:"Homestyle chicken curry with spices.",price:150},
+            {name:"Chicken Rezala",image:"chicken-rezala.jpg",description:"Mild and creamy chicken preparation.",price:220},
+            {name:"Chicken Jhal Fry",image:"chicken-jhal-fry.jpg",description:"Spicy fried chicken with onions and spices.",price:190}
+        ],
+
+        bhorta: [
+            {name:"Aloo Bhorta",image:"aloo-bhorta.jpg",description:"Mashed potato with onion, chilli and mustard oil.",price:50},
+            {name:"Begun Bhorta",image:"begun-bhorta.jpg",description:"Roasted eggplant mashed with spices.",price:60},
+            {name:"Shutki Bhorta",image:"shutki-bhorta.jpg",description:"Traditional mashed dry fish with chilli.",price:100},
+            {name:"Tomato Bhorta",image:"tomato-bhorta.jpg",description:"Roasted tomato mashed with mustard oil.",price:50}
+        ],
+
+        vaji: [
+            {name:"Begun Bhaji",image:"begun-bhaji.jpg",description:"Crispy fried eggplant slices.",price:60},
+            {name:"Aloo Bhaji",image:"aloo-bhaji.jpg",description:"Fried potato with traditional spices.",price:50},
+            {name:"Potol Bhaji",image:"potol-bhaji.jpg",description:"Fresh pointed gourd cooked with spices.",price:70},
+            {name:"Mixed Vegetable Bhaji",image:"mixed-vegetable-bhaji.jpg",description:"Seasonal vegetables cooked together.",price:90}
+        ],
+
+        pitha: [
+            {name:"Bhapa Pitha",image:"bhapa-pitha.jpg",description:"Steamed rice cake with coconut and jaggery.",price:40},
+            {name:"Chitoi Pitha",image:"chitoi-pitha.jpg",description:"Traditional soft rice cake.",price:30},
+            {name:"Patishapta",image:"patishapta.jpg",description:"Rice crepe filled with coconut and jaggery.",price:60},
+            {name:"Puli Pitha",image:"puli-pitha.jpg",description:"Rice dumpling filled with sweet coconut.",price:50}
+        ],
+
+        sweets: [
+            {name:"Roshogolla",image:"roshogolla.jpg",description:"Soft and juicy traditional Bengali sweet.",price:30},
+            {name:"Rasmalai",image:"rasmalai.jpg",description:"Soft sweet balls served in creamy milk.",price:60},
+            {name:"Kachagolla",image:"kachagolla.jpg",description:"Famous soft milk-based sweet.",price:50},
+            {name:"Chomchom",image:"chomchom.jpg",description:"Traditional sweet with a rich milky flavour.",price:50}
+        ],
+
+        snacks: [
+            {name:"Singara",image:"singara.jpg",description:"Crispy pastry filled with spiced potato.",price:20},
+            {name:"Samosa",image:"samosa.jpg",description:"Fried pastry with savoury filling.",price:25},
+            {name:"Piyaju",image:"piyaju.jpg",description:"Crispy lentil fritters with onion and spices.",price:20},
+            {name:"Fuchka",image:"fuchka.jpg",description:"Crispy shells filled with spicy mixture.",price:100}
+        ],
+
+        dal: [
+            {name:"Masoor Dal",image:"masoor-dal.jpg",description:"Everyday red lentil soup.",price:50},
+            {name:"Moong Dal",image:"moong-dal.jpg",description:"Aromatic yellow mung lentil preparation.",price:70},
+            {name:"Cholar Dal",image:"cholar-dal.jpg",description:"Traditional Bengal gram lentils.",price:80},
+            {name:"Garlic Dal",image:"garlic-dal.jpg",description:"Lentils flavoured with fried garlic.",price:65}
+        ],
+
+        vegetables: [
+            {name:"Mixed Vegetable Curry",image:"mixed-vegetable-curry.jpg",description:"Seasonal vegetables cooked with spices.",price:100},
+            {name:"Labra",image:"labra.jpg",description:"Traditional mixed vegetable preparation.",price:120},
+            {name:"Shukto",image:"shukto.jpg",description:"Traditional mixed vegetable dish.",price:130},
+            {name:"Lau Ghonto",image:"lau-ghonto.jpg",description:"Bottle gourd cooked with traditional spices.",price:90}
+        ],
+
+        drinks: [
+            {name:"Milk Tea",image:"milk-tea.jpg",description:"Traditional Bangladeshi milk tea.",price:30},
+            {name:"Borhani",image:"borhani.jpg",description:"Spiced yoghurt drink served with rich meals.",price:80},
+            {name:"Lassi",image:"lassi.jpg",description:"Refreshing yoghurt-based drink.",price:100},
+            {name:"Fresh Lemon Juice",image:"fresh-lemon-juice.jpg",description:"Fresh lemon drink with a refreshing taste.",price:50}
+        ],
+
+        "pickles-chutneys": [
+            {name:"Mango Pickle",image:"mango-pickle.jpg",description:"Traditional tangy mango pickle.",price:60},
+            {name:"Olive Pickle",image:"olive-pickle.jpg",description:"Sour and spicy olive pickle.",price:70},
+            {name:"Tomato Chutney",image:"tomato-chutney.jpg",description:"Sweet and tangy tomato chutney.",price:60},
+            {name:"Tamarind Chutney",image:"tamarind-chutney.jpg",description:"Tangy tamarind chutney with spices.",price:50}
+        ]
+    };
+
+
+    // GET CATEGORY FOODS
+
+    const category = document.body.dataset.category || "";
+    const foods = foodMenu[category] || [];
+
+    document.getElementById("categoryTitle").textContent =
+        category ? category.replaceAll("-", " ") : "Food Category";
+
+    const grid = document.getElementById("foodGrid");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+
+    // LOAD CART FROM LOCAL STORAGE
+
+    let cart = [];
+
+    try {
+        cart = JSON.parse(localStorage.getItem("aharCart")) || [];
+
+        if (!Array.isArray(cart)) {
+            cart = [];
+        }
+
+        // Validate old cart data
+        cart = cart.filter(item =>
+            item &&
+            typeof item.name === "string" &&
+            Number.isFinite(Number(item.price)) &&
+            Number(item.quantity) > 0
+        );
+
+        cart.forEach(item => {
+            item.price = Number(item.price);
+            item.quantity = Number(item.quantity);
+        });
+
+    } catch (error) {
+        cart = [];
+    }
+
+
+    // DISPLAY FOOD CARDS
+
+    if (foods.length === 0) {
+
+        emptyMessage.style.display = "block";
+
+    } else {
+
+        foods.forEach(food => {
+
+            const card = document.createElement("div");
+            card.className = "food-card";
+
+            const image = document.createElement("img");
+            image.src = "/images/" + food.image;
+            image.alt = food.name;
+
+            image.onerror = function() {
+                this.style.display = "none";
+            };
+
+            const info = document.createElement("div");
+            info.className = "food-info";
+
+            const name = document.createElement("h3");
+            name.textContent = food.name;
+
+            const description = document.createElement("p");
+            description.textContent = food.description;
+
+            const bottom = document.createElement("div");
+            bottom.className = "food-bottom";
+
+            const price = document.createElement("span");
+            price.className = "price";
+            price.textContent = "৳" + food.price;
+
+            const unit = document.createElement("span");
+            unit.className = "unit";
+            unit.textContent = "Per serving";
+
+            bottom.appendChild(price);
+            bottom.appendChild(unit);
+
+            const button = document.createElement("button");
+            button.className = "add-btn";
+            button.textContent = "🛒 Add to Cart";
+
+            button.addEventListener("click", function() {
+                addToCart(food);
+            });
+
+            info.appendChild(name);
+            info.appendChild(description);
+            info.appendChild(bottom);
+            info.appendChild(button);
+
+            card.appendChild(image);
+            card.appendChild(info);
+
+            grid.appendChild(card);
+        });
+    }
+
+
+    // ADD TO CART
+
+    function addToCart(food) {
+
+        const existing = cart.find(item => item.name === food.name);
+
+        if (existing) {
+
+            existing.quantity++;
+
+        } else {
+
+            cart.push({
+                name: food.name,
+                price: food.price,
+                image: food.image,
+                quantity: 1
+            });
+        }
+
+        saveCart();
+        renderCart();
+
+        showNotification(food.name + " added to your cart!");
+    }
+
+
+    // SHOW NOTIFICATION
+
+    function showNotification(message) {
+
+        const toast = document.getElementById("toastMessage");
+
+        toast.textContent = "✓ " + message;
+        toast.classList.add("show");
+
+        clearTimeout(window.toastTimer);
+
+        window.toastTimer = setTimeout(function() {
+            toast.classList.remove("show");
+        }, 2500);
+    }
+
+
+    // SAVE CART
+
+    function saveCart() {
+        localStorage.setItem("aharCart", JSON.stringify(cart));
+    }
+
+
+    // DISPLAY CART
+
+    function renderCart() {
+
+        const cartItems = document.getElementById("cartItems");
+        const cartCount = document.getElementById("cartCount");
+        const cartTotal = document.getElementById("cartTotal");
+
+        cartItems.innerHTML = "";
+
+        let total = 0;
+        let count = 0;
+
+        if (cart.length === 0) {
+
+            cartItems.innerHTML =
+                '<div class="empty-message">Your cart is empty. Add some delicious food!</div>';
+        }
+
+        cart.forEach((item, index) => {
+
+            const subtotal = item.price * item.quantity;
+
+            total += subtotal;
+            count += item.quantity;
+
+            const row = document.createElement("div");
+            row.className = "cart-item";
+
+            const info = document.createElement("div");
+            info.className = "cart-item-info";
+
+            const name = document.createElement("h4");
+            name.textContent = item.name;
+
+            const price = document.createElement("p");
+            price.textContent =
+                "৳" + item.price + " each | Subtotal: ৳" + subtotal;
+
+            info.appendChild(name);
+            info.appendChild(price);
+
+            const controls = document.createElement("div");
+            controls.className = "quantity-controls";
+
+            const minus = document.createElement("button");
+            minus.textContent = "−";
+            minus.onclick = () => changeQuantity(index, -1);
+
+            const quantity = document.createElement("span");
+            quantity.textContent = item.quantity;
+
+            const plus = document.createElement("button");
+            plus.textContent = "+";
+            plus.onclick = () => changeQuantity(index, 1);
+
+            controls.appendChild(minus);
+            controls.appendChild(quantity);
+            controls.appendChild(plus);
+
+            const remove = document.createElement("button");
+            remove.className = "remove-btn";
+            remove.textContent = "Remove";
+            remove.onclick = () => removeItem(index);
+
+            row.appendChild(info);
+            row.appendChild(controls);
+            row.appendChild(remove);
+
+            cartItems.appendChild(row);
+        });
+
+        cartCount.textContent = count;
+        cartTotal.textContent = "৳" + total;
+    }
+
+
+    // CHANGE QUANTITY
+
+    function changeQuantity(index, amount) {
+
+        if (!cart[index]) return;
+
+        cart[index].quantity += amount;
+
+        if (cart[index].quantity <= 0) {
+            cart.splice(index, 1);
+        }
+
+        saveCart();
+        renderCart();
+    }
+
+
+    // REMOVE ITEM
+
+    function removeItem(index) {
+
+        if (index < 0 || index >= cart.length) return;
+
+        cart.splice(index, 1);
+
+        saveCart();
+        renderCart();
+
+        showNotification("Item removed from your cart!");
+    }
+
+
+    // CLEAR CART
+
+    function clearCart() {
+
+        if (cart.length === 0) {
+            showNotification("Your cart is already empty!");
+            return;
+        }
+
+        cart = [];
+
+        saveCart();
+        renderCart();
+
+        showNotification("Your cart has been cleared!");
+    }
+
+
+    // INITIAL CART DISPLAY
+
+    saveCart();
+    renderCart();
+
+</script>
+
+</body>
+</html>

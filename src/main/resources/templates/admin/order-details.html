@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHAR | Order Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f9f1;
+            color: #29452d;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .back {
+            color: #315d3a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        h1 {
+            color: #315d3a;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .info p {
+            margin: 5px 0;
+        }
+
+        .label {
+            color: #718174;
+            font-size: 13px;
+        }
+
+        .value {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e5eee1;
+            text-align: left;
+        }
+
+        th {
+            background: #315d3a;
+            color: white;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            color: #315d3a;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .info {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/admin/orders" class="back">
+        ← Back to Orders
+    </a>
+
+    <h1>Order Details</h1>
+
+    <div class="card">
+
+        <h2>Customer Information</h2>
+
+        <div class="info">
+
+            <div>
+                <p class="label">Order ID</p>
+                <p class="value" th:text="${order.orderId}"></p>
+            </div>
+
+            <div>
+                <p class="label">Customer Name</p>
+                <p class="value" th:text="${order.customerName}"></p>
+            </div>
+
+            <div>
+                <p class="label">Phone</p>
+                <p class="value" th:text="${order.phone}"></p>
+            </div>
+
+            <div>
+                <p class="label">Address</p>
+                <p class="value" th:text="${order.address}"></p>
+            </div>
+
+            <div>
+                <p class="label">Order Date</p>
+                <p class="value"
+                   th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm') : 'N/A'}">
+                </p>
+            </div>
+
+            <div>
+                <p class="label">Payment Method</p>
+                <p class="value" th:text="${order.paymentMethod}"></p>
+            </div>
+
+            <div>
+                <p class="label">Order Status</p>
+                <p class="value" th:text="${order.status}"></p>
+            </div>
+
+            <div>
+                <p class="label">Coupon Code</p>
+                <p class="value"
+                   th:text="${order.couponCode != null ? order.couponCode : 'Not Applied'}">
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Ordered Food Items</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Food Name</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="item : ${order.items}">
+
+                <td th:text="${item.foodName}"></td>
+
+                <td th:text="${'৳ ' + item.price}"></td>
+
+                <td th:text="${item.quantity}"></td>
+
+                <td th:text="${'৳ ' + (item.price * item.quantity)}"></td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+        <p class="total">
+            Subtotal:
+            <span th:text="${'৳ ' + order.subtotal}"></span>
+        </p>
+
+        <p class="total">
+            Discount:
+            <span th:text="${'৳ ' + order.discount}"></span>
+        </p>
+
+        <p class="total">
+            Total:
+            <span th:text="${'৳ ' + order.total}"></span>
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

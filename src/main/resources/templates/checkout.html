@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHAR | Checkout</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8f2;
+            color: #315D3A;
+        }
+
+        header {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        header h2 {
+            font-size: 28px;
+            letter-spacing: 2px;
+        }
+
+        header a {
+            text-decoration: none;
+            color: #315D3A;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 34px;
+        }
+
+        .checkout-box {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .checkout-box h2 {
+            margin-bottom: 20px;
+            color: #315D3A;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-details p {
+            color: #777;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .item-price {
+            font-weight: bold;
+        }
+
+        .coupon-box {
+            background: #f2f8ee;
+            border: 1px dashed #7ba77b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .coupon-box h3 {
+            margin-bottom: 8px;
+            color: #315D3A;
+        }
+
+        .coupon-box p {
+            color: #687968;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 13px;
+        }
+
+        .coupon-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .coupon-row input {
+            flex: 1;
+            min-width: 0;
+            text-transform: uppercase;
+        }
+
+        .apply-btn, .remove-btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .apply-btn {
+            background: #315D3A;
+            color: white;
+        }
+
+        .remove-btn {
+            background: #f3dddd;
+            color: #a12e2e;
+            margin-top: 12px;
+        }
+
+        .coupon-message {
+            margin-top: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            font-weight: bold;
+        }
+
+        .coupon-message.success {
+            color: #238044;
+        }
+
+        .coupon-message.error {
+            color: #c0392b;
+        }
+
+        .total-breakdown {
+            margin-top: 20px;
+            border-top: 1px solid #e5e5e5;
+            padding-top: 15px;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            margin: 12px 0;
+            font-size: 16px;
+        }
+
+        .discount-line {
+            color: #238044;
+            font-weight: bold;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 2px solid #dcebd5;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd9c5;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #54865B;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .payment-note {
+            background: #edf5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: #526C54;
+            line-height: 1.6;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background: #54865B;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .place-order-btn:hover,
+        .apply-btn:hover {
+            background: #315D3A;
+        }
+
+        .place-order-btn:disabled {
+            background: #91a994;
+            cursor: not-allowed;
+        }
+
+        .success-box {
+            display: none;
+            background: white;
+            padding: 40px 25px;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .success-box h2 {
+            color: #28633a;
+            margin-bottom: 15px;
+        }
+
+        .success-box p {
+            line-height: 1.8;
+        }
+
+        .order-number {
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .success-box a {
+            display: inline-block;
+            margin: 10px 5px;
+            padding: 12px 22px;
+            border-radius: 7px;
+            background: #54865B;
+            color: white;
+            text-decoration: none;
+        }
+
+        footer {
+            background: #174D2B;
+            color: white;
+            text-align: center;
+            padding: 23px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 17px 5%;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .checkout-box {
+                padding: 20px;
+            }
+
+            .page-title {
+                font-size: 27px;
+            }
+
+            .order-item {
+                flex-wrap: wrap;
+            }
+
+            .coupon-row {
+                flex-direction: column;
+            }
+
+            .coupon-row button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>AHAR</h2>
+    <a href="/home">← Back to Food Menu</a>
+</header>
+
+<main class="container">
+
+    <h1 class="page-title">Complete Your Order</h1>
+
+    <div id="checkoutContent">
+
+        <section class="checkout-box">
+            <h2>🛒 Order Summary</h2>
+
+            <div id="orderItems"></div>
+
+            <div class="coupon-box">
+                <h3>🎟️ Apply Your AHAR Coupon</h3>
+
+                <p>
+                    Won a reward from AHAR Lucky Bite?
+                    Enter your coupon code below to claim your reward.
+                </p>
+
+                <div class="coupon-row">
+                    <input
+                            type="text"
+                            id="couponInput"
+                            placeholder="Enter coupon code"
+                            maxlength="40"
+                            autocomplete="off"
+                    >
+
+                    <button
+                            type="button"
+                            class="apply-btn"
+                            id="applyCouponBtn"
+                    >
+                        Apply
+                    </button>
+                </div>
+
+                <div id="couponMessage" class="coupon-message"></div>
+
+                <button
+                        type="button"
+                        id="removeCouponBtn"
+                        class="remove-btn"
+                        style="display:none;"
+                >
+                    Remove Coupon
+                </button>
+            </div>
+
+            <div class="total-breakdown">
+
+                <div class="total-line">
+                    <span>Subtotal</span>
+                    <span>৳<span id="subtotalAmount">0</span></span>
+                </div>
+
+                <div
+                        class="total-line discount-line"
+                        id="discountRow"
+                        style="display:none;"
+                >
+                    <span>Coupon Discount</span>
+                    <span>- ৳<span id="discountAmount">0</span></span>
+                </div>
+
+                <div
+                        class="total-line"
+                        id="rewardRow"
+                        style="display:none;"
+                >
+                    <span>🎁 Reward</span>
+                    <span id="rewardText"></span>
+                </div>
+
+                <div class="total-row">
+                    <span>Total Amount</span>
+                    <span>৳<span id="orderTotal">0</span></span>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="checkout-box">
+            <h2>📦 Delivery Information</h2>
+
+            <form id="checkoutForm">
+
+                <label for="customerName">Full Name</label>
+                <input
+                        type="text"
+                        id="customerName"
+                        placeholder="Enter your full name"
+                        maxlength="100"
+                        required
+                >
+
+                <label for="customerPhone">Phone Number</label>
+                <input
+                        type="tel"
+                        id="customerPhone"
+                        placeholder="01XXXXXXXXX"
+                        pattern="01[0-9]{9}"
+                        maxlength="11"
+                        required
+                >
+
+                <label for="customerAddress">Delivery Address</label>
+                <textarea
+                        id="customerAddress"
+                        placeholder="Enter your complete delivery address"
+                        maxlength="500"
+                        required
+                ></textarea>
+
+                <div class="payment-note">
+                    <strong>Payment Method:</strong> Cash on Delivery
+                    <br>
+                    Pay when your food is delivered.
+                </div>
+
+                <button type="submit" class="place-order-btn">
+                    Place Order
+                </button>
+
+            </form>
+        </section>
+
+    </div>
+
+    <section class="success-box" id="successBox">
+        <h2>✓ Order Placed Successfully!</h2>
+
+        <p>Thank you for choosing AHAR.</p>
+        <p>Your food order has been placed successfully.</p>
+
+        <div class="order-number" id="orderNumber"></div>
+
+        <p>We will deliver your delicious food to your address.</p>
+
+        <a href="/home">Continue Shopping</a>
+        <a href="/profile">View My Profile</a>
+    </section>
+
+    <section class="success-box" id="emptyBox">
+        <h2>Your Cart is Empty!</h2>
+        <p>Please add some food before proceeding to checkout.</p>
+        <a href="/home">Explore Food Menu</a>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 AHAR | Taste of Bengal</p>
+    <p>Enjoy the Authentic Flavors of Bangladesh</p>
+</footer>
+
+<script>
+    // ==============================
+    // LOAD CART
+    // ==============================
+
+    let cart = [];
+
+    try {
+        cart = JSON.parse(localStorage.getItem("aharCart") || "[]");
+
+        if (!Array.isArray(cart)) {
+            cart = [];
+        }
+    } catch (error) {
+        cart = [];
+    }
+
+    const checkoutContent =
+        document.getElementById("checkoutContent");
+
+    const successBox =
+        document.getElementById("successBox");
+
+    const emptyBox =
+        document.getElementById("emptyBox");
+
+    const orderItems =
+        document.getElementById("orderItems");
+
+    const checkoutForm =
+        document.getElementById("checkoutForm");
+
+    let appliedCoupon = null;
+    let currentDiscount = 0;
+    let currentRewardText = "";
+    let orderSubmitting = false;
+
+
+    // ==============================
+    // SAFE COUPON STORAGE
+    // ==============================
+
+    function getCoupons() {
+        try {
+            const coupons = JSON.parse(
+                localStorage.getItem("aharCoupons") || "[]"
+            );
+
+            return Array.isArray(coupons) ? coupons : [];
+
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveCoupons(coupons) {
+        localStorage.setItem(
+            "aharCoupons",
+            JSON.stringify(coupons)
+        );
+    }
+
+
+    // ==============================
+    // VALIDATE CART ITEMS
+    // ==============================
+
+    function isValidCartItem(item) {
+        return item &&
+            typeof item.name === "string" &&
+            item.name.trim() !== "" &&
+            Number.isFinite(Number(item.price)) &&
+            Number(item.price) >= 0 &&
+            Number.isInteger(Number(item.quantity)) &&
+            Number(item.quantity) > 0;
+    }
+
+
+    // ==============================
+    // CALCULATE SUBTOTAL
+    // ==============================
+
+    function calculateSubtotal() {
+        return cart.reduce((sum, item) => {
+
+            if (!isValidCartItem(item)) {
+                return sum;
+            }
+
+            return sum +
+                Number(item.price) * Number(item.quantity);
+
+        }, 0);
+    }
+
+
+    // ==============================
+    // SHOW COUPON MESSAGE
+    // ==============================
+
+    function showCouponMessage(message, type) {
+        const box = document.getElementById("couponMessage");
+
+        box.textContent = message;
+        box.className = "coupon-message " + type;
+    }
+
+
+    // ==============================
+    // CHECK COUPON EXPIRY
+    // ==============================
+
+    function isCouponExpired(coupon) {
+
+        if (!coupon.expiry) {
+            return false;
+        }
+
+        const expiryDate = new Date(coupon.expiry);
+
+        if (Number.isNaN(expiryDate.getTime())) {
+            return true;
+        }
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(coupon.expiry)) {
+            expiryDate.setHours(23, 59, 59, 999);
+        }
+
+        return Date.now() > expiryDate.getTime();
+    }
+
+
+    // ==============================
+    // CALCULATE COUPON DISCOUNT
+    // ==============================
+
+    function getCouponDiscount(coupon, subtotal) {
+
+        if (coupon.type !== "discount") {
+            return 0;
+        }
+
+        const value = Number(coupon.value);
+
+        if (!Number.isFinite(value) || value <= 0) {
+            return 0;
+        }
+
+        const reward = String(coupon.reward || "");
+
+        if (reward.includes("%")) {
+            return Math.min(
+                subtotal,
+                subtotal * value / 100
+            );
+        }
+
+        return Math.min(subtotal, value);
+    }
+
+
+    // ==============================
+    // DISPLAY ORDER SUMMARY
+    // ==============================
+
+    function displayOrder() {
+
+        orderItems.innerHTML = "";
+
+        if (cart.length === 0) {
+            checkoutContent.style.display = "none";
+            emptyBox.style.display = "block";
+            return;
+        }
+
+        checkoutContent.style.display = "block";
+        emptyBox.style.display = "none";
+
+        cart.forEach(item => {
+
+            if (!isValidCartItem(item)) {
+                return;
+            }
+
+            const price = Number(item.price);
+            const quantity = Number(item.quantity);
+            const itemSubtotal = price * quantity;
+
+            const row = document.createElement("div");
+            row.className = "order-item";
+
+            const details = document.createElement("div");
+            details.className = "item-details";
+
+            const name = document.createElement("strong");
+            name.textContent = item.name;
+
+            const quantityText = document.createElement("p");
+
+            quantityText.textContent =
+                "Quantity: " + quantity + " × ৳" + price;
+
+            details.append(name, quantityText);
+
+            const amount = document.createElement("span");
+            amount.className = "item-price";
+
+            amount.textContent =
+                "৳" + itemSubtotal.toFixed(2);
+
+            row.append(details, amount);
+
+            orderItems.appendChild(row);
+        });
+
+        updateTotals();
+    }
+
+
+    // ==============================
+    // UPDATE TOTALS
+    // ==============================
+
+    function updateTotals() {
+
+        const subtotal = calculateSubtotal();
+
+        currentDiscount = appliedCoupon
+            ? getCouponDiscount(appliedCoupon, subtotal)
+            : 0;
+
+        const finalTotal = Math.max(
+            0,
+            subtotal - currentDiscount
+        );
+
+        document.getElementById("subtotalAmount").textContent =
+            subtotal.toFixed(2);
+
+        document.getElementById("discountAmount").textContent =
+            currentDiscount.toFixed(2);
+
+        document.getElementById("orderTotal").textContent =
+            finalTotal.toFixed(2);
+
+        document.getElementById("discountRow").style.display =
+            currentDiscount > 0 ? "flex" : "none";
+
+        const rewardRow =
+            document.getElementById("rewardRow");
+
+        if (appliedCoupon && currentRewardText) {
+
+            rewardRow.style.display = "flex";
+
+            document.getElementById("rewardText").textContent =
+                currentRewardText;
+
+        } else {
+
+            rewardRow.style.display = "none";
+        }
+    }
+
+
+    // ==============================
+    // APPLY COUPON
+    // ==============================
+
+    function applyCoupon() {
+
+        const code = document.getElementById("couponInput")
+            .value.trim().toUpperCase();
+
+        if (!code) {
+            showCouponMessage(
+                "Please enter a coupon code.",
+                "error"
+            );
+            return;
+        }
+
+        if (calculateSubtotal() <= 0) {
+            showCouponMessage(
+                "Your cart does not contain valid items.",
+                "error"
+            );
+            return;
+        }
+
+        const coupons = getCoupons();
+
+        const coupon = coupons.find(item =>
+            String(item.code || "").toUpperCase() === code
+        );
+
+        if (!coupon) {
+            showCouponMessage(
+                "Invalid coupon! Please use a code won from Lucky Bite.",
+                "error"
+            );
+            return;
+        }
+
+        if (coupon.used === true) {
+            showCouponMessage(
+                "This coupon has already been used.",
+                "error"
+            );
+            return;
+        }
+
+        if (isCouponExpired(coupon)) {
+            showCouponMessage(
+                "Sorry! This coupon has expired.",
+                "error"
+            );
+            return;
+        }
+
+        if (
+            coupon.type !== "discount" &&
+            coupon.type !== "item"
+        ) {
+            showCouponMessage(
+                "Unsupported coupon type.",
+                "error"
+            );
+            return;
+        }
+
+        appliedCoupon = coupon;
+
+        currentRewardText = String(
+            coupon.reward || "Reward applied"
+        );
+
+        document.getElementById("couponInput").value =
+            coupon.code;
+
+        document.getElementById("removeCouponBtn").style.display =
+            "inline-block";
+
+        updateTotals();
+
+        if (coupon.type === "discount") {
+
+            if (currentDiscount > 0) {
+
+                showCouponMessage(
+                    "✓ Coupon applied! You saved ৳" +
+                    currentDiscount.toFixed(2),
+                    "success"
+                );
+
+            } else {
+
+                appliedCoupon = null;
+                currentRewardText = "";
+
+                document.getElementById("removeCouponBtn").style.display =
+                    "none";
+
+                updateTotals();
+
+                showCouponMessage(
+                    "This discount coupon has no valid discount value.",
+                    "error"
+                );
+            }
+
+        } else {
+
+            showCouponMessage(
+                "✓ Coupon applied! Reward: " +
+                currentRewardText,
+                "success"
+            );
+        }
+    }
+
+
+    // ==============================
+    // REMOVE COUPON
+    // ==============================
+
+    function removeCoupon() {
+
+        appliedCoupon = null;
+        currentDiscount = 0;
+        currentRewardText = "";
+
+        document.getElementById("couponInput").value = "";
+
+        document.getElementById("removeCouponBtn").style.display =
+            "none";
+
+        showCouponMessage(
+            "Coupon removed.",
+            "success"
+        );
+
+        updateTotals();
+    }
+
+
+    document.getElementById("applyCouponBtn")
+        .addEventListener("click", applyCoupon);
+
+    document.getElementById("removeCouponBtn")
+        .addEventListener("click", removeCoupon);
+
+    document.getElementById("couponInput")
+        .addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter") {
+                event.preventDefault();
+                applyCoupon();
+            }
+        });
+
+
+    // ==============================
+    // PLACE ORDER
+    // SAVE ORDER IN MYSQL
+    // ==============================
+
+    checkoutForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        if (orderSubmitting) {
+            return;
+        }
+
+        if (cart.length === 0) {
+            showCouponMessage(
+                "Your cart is empty.",
+                "error"
+            );
+            return;
+        }
+
+        if (!cart.every(isValidCartItem)) {
+            showCouponMessage(
+                "Your cart contains invalid items.",
+                "error"
+            );
+            return;
+        }
+
+        const name = document.getElementById("customerName")
+            .value.trim();
+
+        const phone = document.getElementById("customerPhone")
+            .value.trim();
+
+        const address = document.getElementById("customerAddress")
+            .value.trim();
+
+        if (!name || !phone || !address) {
+            showCouponMessage(
+                "Please fill in all delivery information.",
+                "error"
+            );
+            return;
+        }
+
+        if (!/^01[0-9]{9}$/.test(phone)) {
+            showCouponMessage(
+                "Please enter a valid 11-digit Bangladeshi phone number.",
+                "error"
+            );
+            return;
+        }
+
+        const subtotal = calculateSubtotal();
+
+        if (subtotal <= 0) {
+            showCouponMessage(
+                "Your order does not contain valid food items.",
+                "error"
+            );
+            return;
+        }
+
+
+        // RECHECK COUPON BEFORE ORDER
+
+        let finalDiscount = 0;
+        let finalReward = "";
+
+        const orderItemsList = cart.map(item => ({
+            name: item.name,
+            price: Number(item.price),
+            quantity: Number(item.quantity),
+            image: item.image || null
+        }));
+
+        let couponToUse = null;
+
+        if (appliedCoupon) {
+
+            const coupons = getCoupons();
+
+            couponToUse = coupons.find(item =>
+                String(item.code || "").toUpperCase() ===
+                String(appliedCoupon.code).toUpperCase()
+            );
+
+            if (
+                !couponToUse ||
+                couponToUse.used === true ||
+                isCouponExpired(couponToUse)
+            ) {
+
+                appliedCoupon = null;
+                currentRewardText = "";
+
+                document.getElementById("removeCouponBtn").style.display =
+                    "none";
+
+                updateTotals();
+
+                showCouponMessage(
+                    "Your coupon is no longer valid. Please apply another coupon.",
+                    "error"
+                );
+
+                return;
+            }
+
+            finalDiscount = getCouponDiscount(
+                couponToUse,
+                subtotal
+            );
+
+            finalReward = String(
+                couponToUse.reward || ""
+            );
+
+
+            // ADD FREE ITEM TO ORDER
+
+            if (couponToUse.type === "item") {
+
+                let freeItemName = finalReward
+                    .replace(/^Free\s*/i, "")
+                    .trim();
+
+                if (!freeItemName) {
+                    freeItemName = "Free Reward Item";
+                }
+
+                orderItemsList.push({
+                    name: freeItemName + " (Free Coupon Item)",
+                    price: 0,
+                    quantity: 1,
+                    image: null
+                });
+            }
+        }
+
+
+        const finalTotal = Math.max(
+            0,
+            subtotal - finalDiscount
+        );
+
+
+        // CREATE ORDER OBJECT
+
+        const order = {
+
+            orderId: "AHAR-" + Date.now(),
+
+            customerName: name,
+
+            phone: phone,
+
+            address: address,
+
+            items: orderItemsList,
+
+            subtotal: subtotal,
+
+            discount: finalDiscount,
+
+            couponCode: couponToUse
+                ? couponToUse.code
+                : null,
+
+            couponReward: finalReward,
+
+            total: finalTotal,
+
+            paymentMethod: "Cash on Delivery",
+
+            orderDate: null,
+
+            status: "Placed"
+        };
+
+
+        // DISABLE BUTTON WHILE SAVING
+
+        const submitButton = checkoutForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        orderSubmitting = true;
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Placing Order...";
+
+
+        try {
+
+            // SEND ORDER TO SPRING BOOT BACKEND
+
+            const response = await fetch("/api/orders", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(order)
+            });
+
+
+            let result = {};
+
+            try {
+                result = await response.json();
+            } catch (error) {
+                result = {};
+            }
+
+
+            // CHECK BACKEND RESPONSE
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.error ||
+                    "Could not save order. Please try again."
+                );
+            }
+
+
+            // SAVE LOCAL ORDER HISTORY AFTER MYSQL SUCCESS
+
+            let orders = [];
+
+            try {
+
+                orders = JSON.parse(
+                    localStorage.getItem("aharOrders") || "[]"
+                );
+
+                if (!Array.isArray(orders)) {
+                    orders = [];
+                }
+
+            } catch (error) {
+
+                orders = [];
+            }
+
+            orders.push(order);
+
+            try {
+
+                localStorage.setItem(
+                    "aharOrders",
+                    JSON.stringify(orders)
+                );
+
+            } catch (error) {
+
+                console.warn(
+                    "Local order history could not be saved."
+                );
+            }
+
+
+            // MARK COUPON AS USED AFTER MYSQL SUCCESS
+
+            if (couponToUse) {
+
+                const coupons = getCoupons();
+
+                const couponIndex = coupons.findIndex(item =>
+                    String(item.code || "").toUpperCase() ===
+                    String(couponToUse.code).toUpperCase()
+                );
+
+                if (couponIndex !== -1) {
+
+                    coupons[couponIndex].used = true;
+
+                    coupons[couponIndex].usedAt =
+                        new Date().toISOString();
+
+                    saveCoupons(coupons);
+                }
+            }
+
+
+            // CLEAR ONLY CART
+
+            localStorage.removeItem("aharCart");
+
+
+            // SHOW SUCCESS MESSAGE
+
+            checkoutContent.style.display = "none";
+
+            emptyBox.style.display = "none";
+
+            successBox.style.display = "block";
+
+            document.getElementById("orderNumber").textContent =
+                "Order ID: " +
+                (result.orderId || order.orderId);
+
+
+        } catch (error) {
+
+            // KEEP CART IF ORDER SAVE FAILS
+
+            showCouponMessage(
+                error.message ||
+                "Could not connect to the server. Please try again.",
+                "error"
+            );
+
+        } finally {
+
+            orderSubmitting = false;
+
+            submitButton.disabled = false;
+
+            submitButton.textContent = "Place Order";
+        }
+
+    });
+
+
+    // ==============================
+    // INITIAL LOAD
+    // ==============================
+
+    displayOrder();
+
+</script>
+
+</body>
+</html>
